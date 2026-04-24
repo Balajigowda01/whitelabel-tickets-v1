@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  AGENT
+  CLIENT
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum HandlingType {
+  AI
+  AGENT
+  ADMIN
+}
+
+model User {
+  id                String   @id @default(cuid())
+  email             String   @unique
+  name              String?
+  password          String
+  role              Role     @default(CLIENT)
+  isAvailable       Boolean  @default(true)
+  activeTicketCount Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Relationships
+  clientTickets   Ticket[]  @relation("ClientTickets")
+  assignedTickets Ticket[]  @relation("AgentTickets")
+  comments        Comment[]
+  sessions        Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+}
+
+model Ticket {
+  id              String       @id @default(cuid())
+  title           String
+  description     String       @db.Text
+  status          TicketStatus @default(OPEN)
+  priority        Priority     @default(MEDIUM)
+  handledBy       HandlingType @default(AI)
+  lastEscalatedAt DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  resolvedAt      DateTime?
+  rating          Int?
+  feedback        String?      @db.Text
+
+  // Relationships
+  clientId    String
+  client      User         @relation("ClientTickets", fields: [clientId], references: [id])
+  
+  assignedToId String?
+  assignedTo   User?        @relation("AgentTickets", fields: [assignedToId], references: [id])
+
+  comments    Comment[]
+}
+
+model Comment {
+  id          String   @id @default(cuid())
+  content     String   @db.Text
+  isInternal  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  // Relationships
+  ticketId    String
+  ticket      Ticket   @relation(fields: [ticketId], references: [id])
+  
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id])
+}
+
+model Organization {
+  id            String   @id @default("config")
+  name          String   @default("Support Nexus")
+  logoUrl       String?
+  primaryColor  String   @default("#6366f1")
+  accentColor   String   @default("#4f46e5")
+  updatedAt     DateTime @updatedAt
+}
+
+model SystemConfig {
+  id                    String   @id @default("global")
+  aiConfidenceThreshold Float    @default(0.7)
+  autoCloseDays         Int      @default(7)
+  slaWarningHours       Int      @default(24)
+  webhookUrl            String?
+  updatedAt             DateTime @updatedAt
+}
+
+model FAQ {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String   @db.Text
+  tags      String?
+  embedding String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

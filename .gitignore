@@ -1,0 +1,67 @@
+# --- Dependency Management ---
+node_modules/
+
+# --- Next.js Build & Cache ---
+.next/
+out/
+build/
+dist/
+.cache/
+
+# --- Environment Secrets (Critical) ---
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*
+
+# --- Prisma & Legacy Database Artifacts ---
+# We have migrated to PostgreSQL; local SQLite artifacts must be ignored.
+prisma/dev.db
+prisma/dev.db-journal
+prisma/migrations/
+*.sql
+
+# --- Vercel & Deployment ---
+.vercel
+
+# --- Logs ---
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+logs/
+*.log
+
+# --- System Junk ---
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# --- Editor & IDE Settings ---
+.vscode/
+.idea/
+*.swp
+*.swo
+.project
+.classpath
+.settings/
+
+# --- Infrastructure ---
+.terraform/
+*.tfstate
+*.tfstate.backup
+
+# --- Testing ---
+coverage/
+.nyc_output/
+
+# --- Other ---
+.eslintcache
+.stylelintcache
+*.local
